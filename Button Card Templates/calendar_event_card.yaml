@@ -1,25 +1,80 @@
 calendar_event_card:
   show_icon: false
   show_name: false
+  state:
+    # Highlight events happening today
+    - operator: template
+      value: |
+        [[[
+          const events = states[variables.entity]?.attributes?.events || [];
+          const event = events[variables.index] || {};
+          let startStr = event.start || "";
+          let endStr = event.end || "";
+
+          // Force both start and end times to midnight UTC-08:00
+          startStr = startStr.split("T")[0] + "T00:00:00-08:00";
+          endStr = endStr.split("T")[0] + "T23:59:59-08:00";
+
+          const start = new Date(startStr);
+          const end = new Date(endStr);
+
+          const today = new Date()
+
+          // Check if today is within the start and end dates (inclusive)
+          return start <= today && today <= end;
+        ]]]
+      styles:
+        card:
+          - background: rgba(70,130,180,0.8)
+        custom_fields:
+          date:
+            - font-size: 1.6em
+          event:
+            - font-size: 1.6em
+    # Lighter highlight for events happening tomorrow
+    - operator: template
+      value: |
+        [[[
+          const events = states[variables.entity]?.attributes?.events || [];
+          const event = events[variables.index] || {};
+          let startStr = event.start || "";
+          let endStr = event.end || "";
+
+          // Force both start and end times to midnight UTC-08:00
+          startStr = startStr.split("T")[0] + "T00:00:00-08:00";
+          endStr = endStr.split("T")[0] + "T23:59:59-08:00";
+
+          const start = new Date(startStr);
+          const end = new Date(endStr);
+
+          const tomorrow = new Date()
+          tomorrow.setDate(tomorrow.getDate() + 1);
+
+          return start <= tomorrow && tomorrow <= end;
+        ]]]
+      styles:
+        card:
+          - background: rgba(70,130,180,0.3)
   styles:
     grid:
       - grid-template-areas: |
           [[[
             const events = states[variables.entity]?.attributes?.events || [];
             const event = events[variables.index] || {};
-            const start = new Date(event.start || "");
-            const end = new Date(event.end || "");
+            let startStr = event.start || "";
+            let endStr = event.end || "";
 
-            // Convert to UTC date (prevents local timezone shifting)
-            const startUTC = new Date(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate());
-            const endUTC = new Date(end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate());
+            // Force midnight UTC for all-day dates
+            const isAllDayStart = !startStr.includes("T");
+            const isAllDayEnd = !endStr.includes("T");
 
-            // Adjust end date for all-day events (subtract one day)
-            if (end.getUTCHours() === 0 && end.getUTCMinutes() === 0) {
-              endUTC.setDate(endUTC.getDate() - 1);
-            }
+            if (isAllDayStart) startStr += "T00:00:00-08:00";
+            if (isAllDayEnd) endStr += "T00:00:00-08:00";
 
-            const duration = (endUTC - startUTC) / (1000 * 60 * 60 * 24);
+            const start = new Date(startStr);
+            const end = new Date(endStr);
+
+            const duration = (end - start) / (1000 * 60 * 60 * 24);
 
             // If it's a multi-day event, adjust the grid template
             if (duration > 1) {
@@ -42,7 +97,7 @@ calendar_event_card:
         - text-transform: uppercase
         - padding-right: 20px
         - border-right: '1px solid #FFFFFF'
-        - width: 100px
+        - width: 110px
         - text-align: left
       event:
         - justify-self: start
@@ -57,51 +112,60 @@ calendar_event_card:
       [[[
         const events = states[variables.entity]?.attributes?.events || [];
         const event = events[variables.index] || {};
-        
-        // Parse as UTC to avoid timezone shifting
-        const start = new Date(event.start);
-        const end = new Date(event.end);
-        
-        // Convert to UTC date (prevents local timezone shifting)
-        const startUTC = new Date(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate());
-        let endUTC = new Date(end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate());
+        let startStr = event.start || "";
+        let endStr = event.end || "";
 
-        // Adjust end date for all-day events (subtract one day)
-        if (end.getUTCHours() === 0 && end.getUTCMinutes() === 0) {
-          endUTC.setDate(endUTC.getDate() - 1);
-        }
+        // Force midnight UTC for all-day dates
+        const isAllDayStart = !startStr.includes("T");
+        const isAllDayEnd = !endStr.includes("T");
 
-        const duration = (endUTC - startUTC) / (1000 * 60 * 60 * 24);
-        
+        if (isAllDayStart) startStr += "T00:00:00-08:00";
+        if (isAllDayEnd) endStr += "T00:00:00-08:00";
+
+        const start = new Date(startStr);
+        const end = new Date(endStr);
+
+        const duration = (end - start) / (1000 * 60 * 60 * 24);
+
         if (duration > 1) {
-          const startDateShort = helpers.formatDateShort(startUTC);
-          const endDateShort = helpers.formatDateShort(endUTC);
+          end.setDate(end.getDate() - 1);
+
+          const startDateShort = helpers.formatDateShort(start);
+          const endDateShort = helpers.formatDateShort(end);
           return `${startDateShort} -<br>${endDateShort}`;
         } else {
-          return helpers.formatDateShort(startUTC);
+          return helpers.formatDateShort(start);
         }
       ]]]
     time: |
       [[[
         const events = states[variables.entity]?.attributes?.events || [];
         const event = events[variables.index] || {};
-        const start = event.start || "";
+        let startStr = event.start || "";
+        let endStr = event.end || "";
 
-        if (!start) return ""; // No start date
+        // Force midnight UTC for all-day dates
+        const isAllDayStart = !startStr.includes("T");
+        const isAllDayEnd = !endStr.includes("T");
 
-        const startDate = new Date(start);
+        if (isAllDayStart) startStr += "T00:00:00-08:00";
+        if (isAllDayEnd) endStr += "T00:00:00-08:00";
+
+        const start = new Date(startStr);
+        const end = new Date(endStr);
+
+        const duration = (end - start) / (1000 * 60 * 60 * 24);
 
         // Check if the start date includes a time portion
-        const isAllDay = startDate.getUTCHours() === 0 && startDate.getUTCMinutes() === 0;
-        if (isAllDay) {
+        if (isAllDayStart || duration > 1) {
           return "";
         }
 
-        return helpers.formatTime24h(startDate);
+        return helpers.formatTime24h(start);
       ]]]
     event: |
       [[[
-          const events = states[variables.entity]?.attributes?.events || [];
-          const event = events[variables.index] || {};
-          return event.summary || "No event summary";
-        ]]]
+        const events = states[variables.entity]?.attributes?.events || [];
+        const event = events[variables.index] || {};
+        return event.summary || "No event summary";
+      ]]]

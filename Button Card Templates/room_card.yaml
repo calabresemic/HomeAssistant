@@ -1,0 +1,46 @@
+room_card:
+  styles:
+    grid:
+      - grid-template-areas: '"n btn" "temp btn" "hum btn" "i btn"'
+      - grid-template-columns: 1fr min-content
+      - grid-template-rows: min-content min-content min-content 1fr
+    card:
+      - padding: 10px 8px 10px 10px
+      - height: 175px
+      - background-color: '[[[ return `rgba(${variables.room_color}, 0.1)` ]]]'
+    name:
+      - justify-self: start
+      - align-self: start
+      - font-size: 18px
+      - font-weight: 500
+      - color: '[[[ return `rgba(${variables.room_color}, 1)` ]]]'
+    icon:
+      - position: relative
+      - width: 60px
+      - color: '[[[ return `rgba(${variables.room_color}, 1)` ]]]'
+      - opacity: '0.5'
+    img_cell:
+      - justify-content: start
+      - position: absolute
+      - width: 120px
+      - height: 120px
+      - left: 0
+      - bottom: 0
+      - margin: 0 0 -20px -20px
+      - background-color: '[[[ return `rgba(${variables.room_color}, 0.2)` ]]]'
+      - border-radius: 50%
+    custom_fields:
+      temp:
+        - justify-self: start
+        - font-size: 12px
+        - opacity: '0.7'
+        - padding-top: 5px
+        - color: '[[[ return `rgba(${variables.room_color}, 1)` ]]]'
+      hum:
+        - justify-self: start
+        - font-size: 12px
+        - opacity: '0.7'
+        - color: '[[[ return `rgba(${variables.room_color}, 1)` ]]]'
+      btn:
+        - justify-content: end
+        - align-self: start

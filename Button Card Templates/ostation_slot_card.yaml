@@ -1,0 +1,75 @@
+ostation_slot_card:
+  variables:
+    size: aa
+    slot: 1
+  entity: '[[[ return `sensor.office_ostation_2_pro_${variables.size}_slot_${variables.slot}_charge` ]]]'
+  name: '[[[ return `${variables.size.toUpperCase()} · Slot ${variables.slot}` ]]]'
+  show_icon: false
+  show_state: false
+  tap_action:
+    action: more-info
+  hold_action:
+    action: none
+  styles:
+    grid:
+      - grid-template-areas: '"n chem" "pct pct" "bar bar" "info info"'
+      - grid-template-columns: 1fr auto
+      - row-gap: 6px
+    card:
+      - padding: 12px
+      - border-radius: 16px
+    name:
+      - justify-self: start
+      - font-size: 14px
+      - font-weight: 500
+      - opacity: '0.8'
+    custom_fields:
+      chem:
+        - justify-self: end
+        - font-size: 12px
+        - opacity: '0.7'
+      pct:
+        - justify-self: start
+        - font-size: 28px
+        - font-weight: 600
+      bar:
+        - width: 100%
+      info:
+        - justify-self: start
+        - font-size: 12px
+        - opacity: '0.7'
+  custom_fields:
+    chem: |
+      [[[
+        const b = `sensor.office_ostation_2_pro_${variables.size}_slot_${variables.slot}`;
+        if (!Number(states[b + '_voltage']?.state)) return '';
+        return states[b + '_chemistry']?.state ?? '';
+      ]]]
+    pct: |
+      [[[
+        const b = `sensor.office_ostation_2_pro_${variables.size}_slot_${variables.slot}`;
+        if (!Number(states[b + '_voltage']?.state))
+          return '<span style="opacity:.4">Empty</span>';
+        return `${states[b + '_charge']?.state ?? '?'}%`;
+      ]]]
+    bar: |
+      [[[
+        const b = `sensor.office_ostation_2_pro_${variables.size}_slot_${variables.slot}`;
+        const empty = !Number(states[b + '_voltage']?.state);
+        const p = empty ? 0 : Math.min(100, Number(states[b + '_charge']?.state) || 0);
+        const c = p >= 100 ? '#4caf50' : p >= 50 ? '#8bc34a' : p >= 20 ? '#ff9800' : '#f44336';
+        return `<div style="height:8px;border-radius:4px;background:rgba(127,127,127,.25);overflow:hidden">
+                  <div style="width:${p}%;height:100%;background:${c};transition:width .5s"></div>
+                </div>`;
+      ]]]
+    info: |
+      [[[
+        const b = `sensor.office_ostation_2_pro_${variables.size}_slot_${variables.slot}`;
+        const mv = Number(states[b + '_voltage']?.state);
+        if (!mv) return '&nbsp;';
+        const ma = Number(states[b + '_current']?.state) || 0;
+        const h = Number(states[b + '_charge_time_hour']?.state) || 0;
+        const m = Number(states[b + '_charge_time_min']?.state) || 0;
+        const amps = ma > 0 ? `${(ma / 1000).toFixed(2)} A` : 'Idle';
+        return `${(mv / 1000).toFixed(2)} V · ${amps} · ${h}:${String(m).padStart(2, '0')}`;
+      ]]]

@@ -70,7 +70,7 @@ proxmox_qemu_card:
       ]]]
     last_boot: |
       [[[
-        const lastBoot = new Date(states['sensor.qemu_frigate_server_305_last_boot'].state);
+        const lastBoot = new Date(states['sensor.qemu_' + variables.vm_id + '_last_boot'].state);
         const now = new Date();
         const diff = Math.floor((now - lastBoot) / 1000); // Difference in seconds
         const days = Math.floor(diff / 86400).toString().padStart(2, '0');
@@ -215,7 +215,7 @@ proxmox_lxc_card:
       ]]]
     last_boot: |
       [[[
-        const lastBoot = new Date(states['sensor.qemu_frigate_server_305_last_boot'].state);
+        const lastBoot = new Date(states['sensor.lxc_' + variables.lxc_id + '_last_boot'].state);
         const now = new Date();
         const diff = Math.floor((now - lastBoot) / 1000); // Difference in seconds
         const days = Math.floor(diff / 86400).toString().padStart(2, '0');
@@ -360,7 +360,7 @@ proxmox_node_card:
       ]]]
     last_boot: |
       [[[
-        const lastBoot = new Date(states['sensor.qemu_frigate_server_305_last_boot'].state);
+        const lastBoot = new Date(states['sensor.node_' + variables.node_id + '_last_boot'].state);
         const now = new Date();
         const diff = Math.floor((now - lastBoot) / 1000); // Difference in seconds
         const days = Math.floor(diff / 86400).toString().padStart(2, '0');

@@ -1,0 +1,123 @@
+grocy_product_card:
+  variables:
+    product_id: null
+    product_name: null
+  entity: sensor.grocy_stock
+  layout: icon_name_state2nd
+  show_icon: false
+  show_state: true
+  show_name: true
+  tap_action:
+    action: none
+  styles:
+    card:
+      - padding: 10px
+      - font-size: 14px
+      - justify-content: space-between
+    grid:
+      - grid-template-areas: '"remove n add" "remove s add"'
+      - grid-template-columns: 40px 1fr 40px
+      - grid-template-rows: auto auto
+    custom_fields:
+      add:
+        - justify-self: start
+      remove:
+        - justify-self: end
+  name: '[[[ return variables.product_name; ]]]'
+  state_display: |
+    [[[
+      const products = entity.attributes.products || [];
+      const item = products.find(p => p.id === variables.product_id);
+      return item ? `Available: ${item.available_amount}` : 'None in stock';
+    ]]]
+  custom_fields:
+    add:
+      card:
+        type: custom:button-card
+        icon: mdi:plus
+        tap_action:
+          action: call-service
+          service: browser_mod.popup
+          service_data:
+            dismissable: false
+            title: Add Item to Stock
+            content:
+              type: tile
+              grid_options:
+                columns: full
+              entity: input_number.grocy_number_to_update
+              name: '[[[ return variables.product_name; ]]]'
+              icon: mdi:numeric
+              show_entity_picture: false
+              hide_state: true
+              vertical: false
+              tap_action:
+                action: none
+              icon_tap_action:
+                action: none
+              features:
+                - type: numeric-input
+                  style: buttons
+              features_position: bottom
+            right_button: Add
+            right_button_action:
+              action: script.grocy_add_product_helper
+              data:
+                product_id: '[[[ return variables.product_id; ]]]'
+            left_button: Cancel
+            left_button_action:
+              action: browser_mod.close_popup
+              data:
+                all: false
+        styles:
+          card:
+            - background: var(--success-color)
+            - border-radius: 50%
+            - height: 36px
+            - width: 36px
+            - padding: 0
+    remove:
+      card:
+        type: custom:button-card
+        icon: mdi:minus
+        tap_action:
+          action: call-service
+          service: browser_mod.popup
+          service_data:
+            dismissable: false
+            title: Consume Item from Stock
+            content:
+              type: tile
+              grid_options:
+                columns: full
+              entity: input_number.grocy_number_to_update
+              name: '[[[ return variables.product_name; ]]]'
+              icon: mdi:numeric
+              show_entity_picture: false
+              hide_state: true
+              vertical: false
+              tap_action:
+                action: none
+              icon_tap_action:
+                action: none
+              features:
+                - type: numeric-input
+                  style: buttons
+              features_position: bottom
+            right_button: Consume
+            right_button_action:
+              action: script.grocy_consume_product_helper
+              data:
+                product_id: '[[[ return variables.product_id; ]]]'
+            left_button: Cancel
+            left_button_action:
+              action: browser_mod.close_popup
+              data:
+                all: false
+        styles:
+          card:
+            - background: var(--error-color)
+            - border-radius: 50%
+            - height: 36px
+            - width: 36px
+            - padding: 0

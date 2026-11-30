@@ -1,0 +1,49 @@
+weather_forecast_card:
+  variables:
+    entity: sensor.weatherforcastentity
+    forcast_day: forc1
+  entity: '[[[ return variables.entity ]]]'
+  show_icon: false
+  show_name: false
+  show_label: false
+  tap_action:
+    action: none
+  hold_action:
+    action: none
+  styles:
+    grid:
+      - grid-template-areas: '"day rain temp icon" "cond rain temp icon"'
+      - grid-template-columns: 1fr 1fr 1fr 1fr
+    card:
+      - padding: 10px 20px
+    custom_fields:
+      day:
+        - justify-self: start
+        - font-size: 1.2em
+      cond:
+        - justify-self: start
+        - font-size: 1.2em
+      rain:
+        - justify-self: center
+        - font-size: 1.5em
+        - font-weight: 300
+        - color: lightblue
+      temp:
+        - justify-self: center
+        - font-size: 3em
+        - font-weight: 300
+      icon:
+        - justify-self: end
+  custom_fields:
+    day: |
+      [[[
+        if (variables.forcast_day === 'today') {
+          return 'Today';
+        } else {
+          return helpers.formatDateWeekday(entity.attributes[`${variables.forcast_day}_datetime`])
+        }
+      ]]]
+    cond: '[[[ return entity.attributes[`${variables.forcast_day}_condition`] ]]]'
+    rain: "[[[ return entity.attributes[`${variables.forcast_day}_precipitation`] + ' in' ]]]"
+    temp: '[[[ return `${entity.attributes[`${variables.forcast_day}_temp`]}°<span style="font-size:0.5em">${entity.attributes[`${variables.forcast_day}_temp_low`]}°</span>` ]]]'
+    icon: '[[[ return `<img src="${entity.attributes[`${variables.forcast_day}_icon`]}" width="60" height="60">` ]]]'
